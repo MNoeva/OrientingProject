@@ -1,0 +1,20 @@
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven build output
+target/
+common/target
+service/target
+
+# Compiled Java files
+*.class
+
+# Build output
+out/
+build/
+
+# Logs
+*.log
+
