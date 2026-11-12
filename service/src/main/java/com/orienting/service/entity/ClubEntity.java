@@ -22,18 +22,17 @@ public class ClubEntity {
     private String clubName;
     @Column(name = "city")
     private String city;
-
     @OneToMany(mappedBy = "club")
     private Set<UserEntity> users = new HashSet<>();
 
     public void updateClub(ClubEntity club) {
-        if (club.getClubName() != null && !club.getClubName().isBlank()) {
-            this.clubName = club.getClubName().trim();
-        }
-
-        if (club.getCity() != null && !club.getCity().isBlank()) {
-            this.city = club.getCity().trim();
+        if (club != null) {
+            if (club.getClubName() != null) {
+                this.clubName = club.getClubName().trim();
+            }
+            if (club.getCity() != null) {
+                this.city = club.getCity().trim();
+            }
         }
     }
-
 }

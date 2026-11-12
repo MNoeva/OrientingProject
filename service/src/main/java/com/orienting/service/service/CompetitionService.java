@@ -21,6 +21,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.MessageFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -32,12 +33,14 @@ import java.util.zip.ZipOutputStream;
 public class CompetitionService {
     private final CompetitionRepository competitionRepository;
 
+    @Transactional(readOnly = true)
     public Page<CompetitionEntity> getAllCompetitions(Pageable pageable) {
         Page<CompetitionEntity> competitions = competitionRepository.findAll(pageable);
         log.info(Messages.ALL_COMPETITIONS, pageable.getPageSize(), pageable.getPageNumber());
         return competitions;
     }
 
+    @Transactional(readOnly = true)
     public List<CompetitionEntity> getAllCompetitionsByDate(LocalDate date) {
         log.info(Messages.COMPETITION_BY_DATE, date);
         List<CompetitionEntity> competitions = competitionRepository.findAllCompetitionsByDate(date);
@@ -52,7 +55,7 @@ public class CompetitionService {
 
     @Transactional(readOnly = true)
     public CompetitionEntity getCompetitionById(Integer id) {
-        log.info(Messages.COMPETITION_BY_ID, id);
+        log.info(Messages.GETTING_COMPETITION_BY_ID, id);
         CompetitionEntity competition = competitionRepository.findById(id).orElseThrow(() -> new NoExistedException(MessageFormat.format(Messages.COMPETITION_NOT_EXIST_BY_ID, id)));
         log.info(Messages.COMPETITION_NAME, competition.getName());
         return competition;
@@ -86,14 +89,13 @@ public class CompetitionService {
         }
     }
 
+    @Transactional
     public CompetitionEntity createCompetition(CompetitionEntity competition, List<MultipartFile> files) {
         validateCompetition(competition);
-        CompetitionEntity savedCompetition = competitionRepository.save(competition);
         uploadFile(competition, files);
-        competitionRepository.save(competition);
+        CompetitionEntity savedCompetition = competitionRepository.save(competition);
 
-        log.info(Messages.SUCCESSFULLY_COMPETITION_CREATION,
-                savedCompetition.getCompetitionId());
+        log.info(Messages.SUCCESSFULLY_COMPETITION_CREATION, savedCompetition.getCompetitionId());
         return savedCompetition;
     }
 
@@ -108,6 +110,8 @@ public class CompetitionService {
             throwInvalidInputException(Messages.COMPETITION_ALREADY_EXIST);
         }
 
+        validateForEmptyInput(String.valueOf(competition.getDate()), Messages.COMPETITION_DATE_CANNOT_BE_EMPTY);
+        validateForEmptyInput(String.valueOf(competition.getDeadline()), Messages.COMPETITION_DEADLINE_CANNOT_BE_EMPTY);
         if (competition.getDate().isBefore(competition.getDeadline().toLocalDate())) {
             throw new InvalidInputException(Messages.DEADLINE_WARNING);
         }
@@ -129,14 +133,14 @@ public class CompetitionService {
                 CompetitionFileEntity competitionFile = new CompetitionFileEntity(file.getOriginalFilename(), file.getContentType(), file.getBytes());
                 competitionFile.setCompetition(competition);
                 competition.getFiles().add(competitionFile);
-                log.info(Messages.UPLOADING_FILES, competitionFile.getFileName(), competition.getCompetitionId());
+                log.info(Messages.UPLOADING_FILES, competitionFile.getFileName(), competition.getName());
             } catch (IOException e) {
-                String errorMessage = MessageFormat.format(Messages.ERROR_UPLOADING_FILE, competition.getCompetitionId(), e.getMessage());
+                String errorMessage = MessageFormat.format(Messages.ERROR_UPLOADING_FILE, competition.getName(), e.getMessage());
                 log.error(errorMessage);
                 throw new FileUploadException(errorMessage);
             }
         }
-        log.info(Messages.UPLOADING_FILES_SUCCESSFULLY, competition.getCompetitionId());
+        log.info(Messages.UPLOADING_FILES_SUCCESSFULLY, competition.getName());
     }
 
     private boolean fileAlreadyExists(CompetitionEntity competition, byte[] newFileContent) {
@@ -159,15 +163,15 @@ public class CompetitionService {
         throw new InvalidInputException(message);
     }
 
+    @Transactional
     public CompetitionEntity updateCompetitionByIdPatch(Integer id, CompetitionEntity newCompetition, List<MultipartFile> files) {
         if (newCompetition == null) {
             throwInvalidInputException(Messages.COMPETITION_CANNOT_BE_NULL);
         }
-        if (newCompetition.getName() != null) {
-            validateUniqueCompetitionName(newCompetition.getName().trim(), id);
-        }
         CompetitionEntity competition = getCompetitionById(id);
         competition.updatePatch(newCompetition);
+        validateCompetitionDates(competition.getDate(), competition.getDeadline());
+        validateUniqueCompetitionName(competition.getName(), id);
         if (files != null) {
             competition.getFiles().clear();
             uploadFile(competition, files);
@@ -185,25 +189,34 @@ public class CompetitionService {
         }
     }
 
+    @Transactional
     public CompetitionEntity updateCompetitionByIdPut(Integer id, CompetitionEntity newCompetition, List<MultipartFile> files) {
         if (newCompetition == null) {
             throwInvalidInputException(Messages.COMPETITION_CANNOT_BE_NULL);
         }
         validateForEmptyInput(newCompetition.getName(), Messages.COMPETITION_NAME_CANNOT_BE_EMPTY);
+        validateCompetitionDates(newCompetition.getDate(), newCompetition.getDeadline());
         CompetitionEntity competition = getCompetitionById(id);
-        String newName = newCompetition.getName().trim();
-        validateUniqueCompetitionName(newName, id);
-        newCompetition.setName(newName);
+        validateUniqueCompetitionName(newCompetition.getName(), id);
         competition.updatePut(newCompetition);
         competition.getFiles().clear();
-
         if (files != null) {
             uploadFile(competition, files);
         }
         CompetitionEntity updatedCompetition = competitionRepository.save(competition);
         log.info(Messages.SUCCESSFULLY_COMPETITION_UPDATE, id);
-
         return updatedCompetition;
+    }
+    private void validateCompetitionDates(LocalDate date, LocalDateTime deadline) {
+        if (date == null) {
+            throwInvalidInputException(Messages.COMPETITION_DATE_CANNOT_BE_EMPTY);
+        }
+        if (deadline == null) {
+            throwInvalidInputException(Messages.COMPETITION_DEADLINE_CANNOT_BE_EMPTY);
+        }
+        if (!deadline.toLocalDate().isBefore(date)) {
+            throwInvalidInputException(Messages.DEADLINE_WARNING);
+        }
     }
 
     private void validateForEmptyInput(String argument, String message) {
@@ -212,6 +225,7 @@ public class CompetitionService {
         }
     }
 
+    @Transactional
     public void deleteCompetition(Integer id) {
         CompetitionEntity competition = getCompetitionById(id);
         competitionRepository.delete(competition);

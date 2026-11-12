@@ -5,7 +5,6 @@ import com.orienting.common.dto.CompetitionDto;
 import com.orienting.service.entity.CompetitionEntity;
 import com.orienting.service.service.CompetitionService;
 import jakarta.validation.Valid;
-import lombok.Getter;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -23,8 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping(value = "api/competitions", produces = MediaType.APPLICATION_JSON_VALUE)
-@Getter
+@RequestMapping(value = "api/competitions")
 public class CompetitionController {
     private final CompetitionService competitionService;
     private final ModelMapper modelMapper;
@@ -48,15 +46,13 @@ public class CompetitionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CompetitionDto> getCompetitionById(
-            @PathVariable Integer id) {
-        CompetitionEntity competition = competitionService.getCompetitionById(id);
-        return ResponseEntity.ok(modelMapper.map(competition, CompetitionDto.class));
+    public ResponseEntity<CompetitionDto> getCompetitionById(@PathVariable Integer id) {
+        CompetitionDto competition = modelMapper.map(competitionService.getCompetitionById(id), CompetitionDto.class);
+        return ResponseEntity.ok(competition);
     }
 
     @GetMapping("/{id}/download")
-    public ResponseEntity<byte[]> downloadCompetitionFiles(
-            @PathVariable Integer id) {
+    public ResponseEntity<byte[]> downloadCompetitionFiles(@PathVariable Integer id) {
 
         byte[] zipData = competitionService.downloadCompetitionFiles(id);
 
@@ -86,7 +82,7 @@ public class CompetitionController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CompetitionDto> updateCompetitionPut(@PathVariable("id") Integer id, @RequestPart("competition") CompetitionCreateAndUpdateDto competitionDto, @RequestPart(value = "files", required = false) List<MultipartFile> files) {
+    public ResponseEntity<CompetitionDto> updateCompetitionPut(@PathVariable("id") Integer id, @RequestPart("competition") @Valid CompetitionCreateAndUpdateDto competitionDto, @RequestPart(value = "files", required = false) List<MultipartFile> files) {
         CompetitionEntity competition = competitionService.updateCompetitionByIdPut(id, modelMapper.map(competitionDto, CompetitionEntity.class), files);
         return ResponseEntity.ok(modelMapper.map(competition, CompetitionDto.class));
     }

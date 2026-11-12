@@ -1,6 +1,8 @@
 package com.orienting.service.entity;
 
 import com.orienting.common.enums.UserRole;
+import com.orienting.service.exception.InvalidInputException;
+import com.orienting.service.util.Messages;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -32,7 +34,7 @@ public class UserEntity {
     @Column(name = "phone_number")
     private String phoneNumber;
     @Column(name = "race_group")
-    private String race_group;
+    private String raceGroup;
     @Column(name = "role")
     private UserRole role;
 
@@ -51,4 +53,54 @@ public class UserEntity {
     @OneToMany(mappedBy = "user")
     private Set<TokenEntity> token = new HashSet<>();
 
+    public void updateUserPatch(UserEntity newUser) {
+        if (newUser != null) {
+            if (newUser.getEmail() != null) {
+                this.email = newUser.getEmail();
+            }
+            if (newUser.getPassword() != null) {
+                this.password = newUser.getPassword();
+            }
+            if (newUser.getFirstName() != null) {
+                this.firstName = newUser.getFirstName();
+            }
+            if (newUser.getLastName() != null) {
+                this.lastName = newUser.getLastName();
+            }
+            if (newUser.getUcn() != null) {
+                this.ucn = newUser.getUcn();
+            }
+            if (newUser.getPhoneNumber() != null) {
+                this.phoneNumber = newUser.getPhoneNumber();
+            }
+            if (newUser.getRaceGroup() != null) {
+                this.raceGroup = newUser.getRaceGroup();
+            }
+            if (newUser.getRole() != null) {
+                if (newUser.getRole() == UserRole.COACH || newUser.getRole() == UserRole.COMPETITOR) {
+                    this.role = newUser.getRole();
+                } else {
+                    throw new InvalidInputException(Messages.COACH_AND_COMPETITION_ROLE);
+                }
+            }
+            if(newUser.getClub() != null && newUser.getClub().getClubId() != null) {
+                this.club = newUser.getClub();
+            }
+        }
+    }
+
+    public void updateUserPut(UserEntity newUser) {
+        if (newUser != null) {
+            this.email = newUser.getEmail();
+            this.password = newUser.getPassword();
+            this.firstName = newUser.getFirstName();
+            this.lastName = newUser.getLastName();
+            this.ucn = newUser.getUcn();
+            this.phoneNumber = newUser.getPhoneNumber();
+            this.raceGroup = newUser.getRaceGroup();
+            this.role = newUser.getRole();
+            this.club = newUser.getClub();
+        }
+    }
 }
+
