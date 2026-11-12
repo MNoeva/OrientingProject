@@ -42,13 +42,13 @@ public class CompetitionEntity {
     @OneToMany(mappedBy = "competition", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<CompetitionFileEntity> files = new ArrayList<>();
 
-    @ManyToMany(mappedBy = "competitions")
+    @ManyToMany(mappedBy = "competitions", fetch = FetchType.EAGER)
     private Set<UserEntity> users = new HashSet<>();
 
     public void updatePatch(CompetitionEntity competition) {
         if (competition != null) {
-            if (competition.getName() != null) {
-                this.name = competition.getName();
+            if (competition.getName() != null && !competition.getName().isBlank()) {
+                this.name = competition.getName().trim();
             }
             if (competition.getDate() != null) {
                 this.date = competition.getDate();
@@ -60,16 +60,17 @@ public class CompetitionEntity {
                 this.deadline = competition.getDeadline();
             }
             if (competition.getLocation() != null) {
-                this.location = competition.getLocation();
+                this.location = competition.getLocation().trim();
             }
             if (competition.getCoordinates() != null) {
-                this.coordinates = competition.getCoordinates();
+                this.coordinates = competition.getCoordinates().trim();
             }
         }
     }
 
     public void updatePut(CompetitionEntity competition) {
         if (competition != null) {
+            this.name = competition.getName();
             this.date = competition.getDate();
             this.time = competition.getTime();
             this.deadline = competition.getDeadline();

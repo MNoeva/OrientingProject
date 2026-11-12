@@ -13,6 +13,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -36,6 +37,7 @@ public class CompetitionDto {
     private String location;
     private String coordinates;
     private List<CompetitionFileDto> files;
+    private Set<UserDto> users;
 
     public CompetitionDto(String name, LocalDate date, LocalTime time, LocalDateTime deadline, String location, String coordinates) {
         this.name = name;
