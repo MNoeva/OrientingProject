@@ -1,7 +1,7 @@
 package com.orienting.service.entity;
 
 import com.orienting.common.enums.UserRole;
-import com.orienting.service.exception.InvalidInputException;
+import com.orienting.service.exception.NoExistedException;
 import com.orienting.service.util.Messages;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -51,7 +51,7 @@ public class UserEntity {
     private ClubEntity club;
 
     @OneToMany(mappedBy = "user")
-    private Set<TokenEntity> token = new HashSet<>();
+    private Set<RefreshTokenEntity> token = new HashSet<>();
 
     public void updateUserPatch(UserEntity newUser) {
         if (newUser != null) {
@@ -77,13 +77,9 @@ public class UserEntity {
                 this.raceGroup = newUser.getRaceGroup();
             }
             if (newUser.getRole() != null) {
-                if (newUser.getRole() == UserRole.COACH || newUser.getRole() == UserRole.COMPETITOR) {
-                    this.role = newUser.getRole();
-                } else {
-                    throw new InvalidInputException(Messages.COACH_AND_COMPETITION_ROLE);
-                }
+                this.role = newUser.getRole();
             }
-            if(newUser.getClub() != null && newUser.getClub().getClubId() != null) {
+            if (newUser.getClub() != null && newUser.getClub().getClubId() != null) {
                 this.club = newUser.getClub();
             }
         }
@@ -101,6 +97,29 @@ public class UserEntity {
             this.role = newUser.getRole();
             this.club = newUser.getClub();
         }
+    }
+
+    public boolean isCoach() {
+        return this.role.equals(UserRole.COACH);
+    }
+
+    public boolean isCompetitor() {
+        return this.role.equals(UserRole.COMPETITOR);
+    }
+
+    public void addCompetition(CompetitionEntity competition) {
+        this.competitions.add(competition);
+    }
+
+    public boolean isRequestedInCompetition(CompetitionEntity competition) {
+        return this.competitions.contains(competition);
+    }
+
+    public void removeCompetition(CompetitionEntity competition) {
+        if (!competitions.contains(competition)) {
+            throw new NoExistedException(Messages.USER_NOT_REQUEST_FOR_COMPETITION);
+        }
+        this.competitions.remove(competition);
     }
 }
 

@@ -9,7 +9,6 @@ import lombok.*;
 @NoArgsConstructor
 public class CompetitionFileDto {
     private Integer fileId;
-
     private String fileName;
     private String contentType;
 }

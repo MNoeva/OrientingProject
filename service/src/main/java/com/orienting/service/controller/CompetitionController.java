@@ -2,8 +2,10 @@ package com.orienting.service.controller;
 
 import com.orienting.common.dto.CompetitionCreateAndUpdateDto;
 import com.orienting.common.dto.CompetitionDto;
+import com.orienting.common.dto.UserDto;
 import com.orienting.service.entity.CompetitionEntity;
 import com.orienting.service.service.CompetitionService;
+import com.orienting.service.util.Messages;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "api/competitions")
@@ -53,12 +57,9 @@ public class CompetitionController {
 
     @GetMapping("/{id}/download")
     public ResponseEntity<byte[]> downloadCompetitionFiles(@PathVariable Integer id) {
-
         byte[] zipData = competitionService.downloadCompetitionFiles(id);
-
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"competition-" + id + ".zip\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"competition-" + id + ".zip\"")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(zipData);
     }
@@ -91,5 +92,35 @@ public class CompetitionController {
     public ResponseEntity<Void> deleteCompetition(@PathVariable("id") Integer id) {
         competitionService.deleteCompetition(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/allWithParticipants")
+    public ResponseEntity<Page<CompetitionDto>> getAllCompetitionsWithParticipants(Pageable pageable) {
+        return ResponseEntity.ok(competitionService.getAllCompetitions(pageable).map(this::mapToCompDtoWithUsers));
+    }
+
+    private CompetitionDto mapToCompDtoWithUsers(CompetitionEntity competitionEntity) {
+        Set<UserDto> competitorsDto = competitionEntity.getUsers().stream()
+                .map(user -> modelMapper.map(user, UserDto.class))
+                .collect(Collectors.toSet());
+
+        CompetitionDto competitionDto = modelMapper.map(competitionEntity, CompetitionDto.class);
+
+        competitionDto.setUsers(competitorsDto);
+        return competitionDto;
+    }
+
+    @GetMapping("/withUsersByCompId/{compId}")
+    public ResponseEntity<CompetitionDto> getCompetitionByIdWithParticipants(@PathVariable("compId") Integer compId) {
+        CompetitionDto competitionDto = modelMapper.map(competitionService.getCompetitionById(compId), CompetitionDto.class);
+
+        return ResponseEntity.ok(competitionDto);
+    }
+
+    @PostMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> uploadFiles(@PathVariable("id") Integer competitionId,
+                                              @RequestPart("files") List<MultipartFile> files) {
+        competitionService.uploadFile(competitionId, files);
+        return ResponseEntity.ok(Messages.UPLOAD_SUCCESSFULLY);
     }
 }
