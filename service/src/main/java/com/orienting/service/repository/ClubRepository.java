@@ -8,5 +8,4 @@ import org.springframework.stereotype.Repository;
 public interface ClubRepository extends JpaRepository<ClubEntity, Integer> {
     boolean existsByClubNameIgnoreCase(String name);
     boolean existsByClubNameIgnoreCaseAndClubIdNot(String clubName, Integer clubId);
-
 }

@@ -1,6 +1,5 @@
 package com.orienting.common.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 import java.util.Set;

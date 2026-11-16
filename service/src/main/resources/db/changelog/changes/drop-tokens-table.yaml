@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: monika
+      changes:
+        - dropTable:
+            tableName: tokens
