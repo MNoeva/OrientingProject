@@ -2,6 +2,7 @@ package com.orienting.service.controller;
 
 import com.orienting.common.dto.CompetitionCreateAndUpdateDto;
 import com.orienting.common.dto.CompetitionDto;
+import com.orienting.common.dto.PaginationPairDto;
 import com.orienting.common.dto.UserDto;
 import com.orienting.service.entity.CompetitionEntity;
 import com.orienting.service.service.CompetitionService;
@@ -9,8 +10,6 @@ import com.orienting.service.util.Messages;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -38,8 +37,8 @@ public class CompetitionController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<CompetitionDto>> getAllCompetitions(Pageable pageable) {
-        Page<CompetitionDto> competitions = competitionService.getAllCompetitions(pageable).map(competition -> modelMapper.map(competition, CompetitionDto.class));
+    public ResponseEntity<PaginationPairDto<CompetitionDto>> getAllCompetitions(@RequestParam(defaultValue = "0") Integer pageNumber, @RequestParam(defaultValue = "10") Integer pageSize) {
+        PaginationPairDto<CompetitionDto> competitions = competitionService.getAllCompetitions(pageNumber, pageSize).map(competition -> modelMapper.map(competition, CompetitionDto.class));
         return ResponseEntity.ok(competitions);
     }
 
@@ -95,8 +94,9 @@ public class CompetitionController {
     }
 
     @GetMapping("/allWithParticipants")
-    public ResponseEntity<Page<CompetitionDto>> getAllCompetitionsWithParticipants(Pageable pageable) {
-        return ResponseEntity.ok(competitionService.getAllCompetitions(pageable).map(this::mapToCompDtoWithUsers));
+    public ResponseEntity<PaginationPairDto<CompetitionDto>> getAllCompetitionsWithParticipants(@RequestParam(defaultValue = "0") Integer pageNumber, @RequestParam(defaultValue = "10") Integer pageSize) {
+        PaginationPairDto<CompetitionDto> competitions = competitionService.getAllCompetitions(pageNumber, pageSize).map(this::mapToCompDtoWithUsers);
+        return ResponseEntity.ok(competitions);
     }
 
     private CompetitionDto mapToCompDtoWithUsers(CompetitionEntity competitionEntity) {

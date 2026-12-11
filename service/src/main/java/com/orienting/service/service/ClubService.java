@@ -1,5 +1,6 @@
 package com.orienting.service.service;
 
+import com.orienting.common.dto.PaginationPairDto;
 import com.orienting.service.entity.ClubEntity;
 import com.orienting.service.exception.InvalidInputException;
 import com.orienting.service.exception.NoExistedException;
@@ -8,6 +9,7 @@ import com.orienting.service.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +23,11 @@ public class ClubService {
     private final ClubRepository clubRepository;
 
     @Transactional(readOnly = true)
-    public Page<ClubEntity> getAllClubs(Pageable pageable) {
+    public PaginationPairDto<ClubEntity> getAllClubs(Integer pageNumber, Integer pageSize) {
+        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize);
         Page<ClubEntity> clubs = clubRepository.findAll(pageable);
         log.info(Messages.ALL_CLUBS, pageable.getPageSize(), pageable.getPageNumber());
-        return clubs;
+        return new PaginationPairDto<>(clubs.getTotalPages(), clubs.getContent());
     }
 
     @Transactional(readOnly = true)

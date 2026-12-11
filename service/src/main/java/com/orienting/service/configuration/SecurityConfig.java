@@ -28,11 +28,11 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/").permitAll()
                         .requestMatchers("/api/auth/logout").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name(), UserRole.COMPETITOR.name())
                         .requestMatchers("/api/auth/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name())
                         .requestMatchers(HttpMethod.POST, "/api/users").hasAnyAuthority(UserRole.ADMIN.name())
-                        .requestMatchers("/api/users/*").hasAuthority(UserRole.ADMIN.name())
                         .requestMatchers("/api/users/me").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name(), UserRole.COMPETITOR.name())
                         .requestMatchers("/api/users/allCoaches").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name(), UserRole.COMPETITOR.name())
                         .requestMatchers("/api/users/allCompetitors").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name())
@@ -57,15 +57,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/addClub/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name())
                         .requestMatchers("/api/users/makeCoach/*").hasAuthority(UserRole.ADMIN.name())
                         .requestMatchers("/api/users/removeCoach/*").hasAuthority(UserRole.ADMIN.name())
+                        .requestMatchers("/api/users/*").hasAuthority(UserRole.ADMIN.name())
+
                         //Clubs:
                         .requestMatchers(HttpMethod.GET, "/api/clubs").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/clubs").hasAnyAuthority(UserRole.ADMIN.name())
+                        .requestMatchers("/api/clubs/withUsers").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
+                        .requestMatchers("/api/clubs/withUsers/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.GET, "/api/clubs/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PATCH, "/api/clubs/*").hasAnyAuthority(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PUT, "/api/clubs/*").hasAnyAuthority(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.DELETE, "/api/clubs/*").hasAnyAuthority(UserRole.ADMIN.name())
-                        .requestMatchers("/api/clubs/withUsers").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
-                        .requestMatchers("/api/clubs/withUsers/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
 
                         //Competitions
                         .requestMatchers("/api/competitions/requestById/*/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
@@ -80,12 +82,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/competitions/*/download").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/competitions").hasAuthority(UserRole.ADMIN.name())
                         .requestMatchers("/api/competitions/date/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name(), UserRole.ADMIN.name())
+                        .requestMatchers("/api/competitions/allWithParticipants").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name(), UserRole.ADMIN.name())
+                        .requestMatchers("/api/competitions/withUsersByCompId/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name(), UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.GET, "/api/competitions/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name(), UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PUT, "/api/competitions/*").hasAnyAuthority(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.PATCH, "/api/competitions/*").hasAnyAuthority(UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.DELETE, "/api/competitions/*").hasAnyAuthority(UserRole.ADMIN.name())
-                        .requestMatchers("/api/competitions/allWithParticipants").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name(), UserRole.ADMIN.name())
-                        .requestMatchers("/api/competitions/withUsersByCompId/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.COMPETITOR.name(), UserRole.ADMIN.name())
                         .requestMatchers(HttpMethod.POST, "/api/competitions/*").hasAnyAuthority(UserRole.COACH.name(), UserRole.ADMIN.name())
                         .anyRequest().authenticated()
                 )

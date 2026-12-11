@@ -2,6 +2,7 @@ package com.orienting.service.configuration;
 
 import com.orienting.common.dto.CompetitorsAndCoachesDto;
 import com.orienting.common.dto.UserDto;
+import com.orienting.common.dto.UsersWithRequestedCompetitionsDto;
 import com.orienting.service.entity.UserEntity;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
@@ -14,6 +15,7 @@ public class ModelMapperBean {
         ModelMapper modelMapper = new ModelMapper();
         modelMapper.createTypeMap(UserEntity.class, UserDto.class).addMapping(src -> src.getClub().getCity(), UserDto::setCity);
         modelMapper.createTypeMap(UserEntity.class, CompetitorsAndCoachesDto.class).addMapping(src -> src.getClub().getCity(), CompetitorsAndCoachesDto::setCity);
+        modelMapper.createTypeMap(UserEntity.class, UsersWithRequestedCompetitionsDto.class).addMapping(src -> src.getClub().getCity(), UsersWithRequestedCompetitionsDto::setCity);
 
         return modelMapper;
     }

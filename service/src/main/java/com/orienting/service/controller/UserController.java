@@ -6,8 +6,6 @@ import com.orienting.service.service.UserService;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -31,8 +29,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<UserDto>> getAllUsers(Pageable pageable) {
-        Page<UserDto> users = userService.getAllUsers(pageable).map(user -> modelMapper.map(user, UserDto.class));
+    public ResponseEntity<PaginationPairDto<UserDto>> getAllUsers(@RequestParam(defaultValue = "0") Integer pageNumber, @RequestParam(defaultValue = "10") Integer pageSize) {
+        PaginationPairDto<UserDto> users = userService.getAllUsers(pageNumber, pageSize).map(user -> modelMapper.map(user, UserDto.class));
         return ResponseEntity.ok(users);
     }
 
@@ -142,12 +140,12 @@ public class UserController {
         return leftClub(userService.findByEmail(authentication.getName()).getUserId());
     }
 
-    @PatchMapping("makeCoach/{userId}")
+    @PatchMapping("/makeCoach/{userId}")
     public ResponseEntity<UserDto> makeCoach(@PathVariable("userId") Integer userId) {
         return ResponseEntity.ok(modelMapper.map(userService.makeCoach(userId), UserDto.class));
     }
 
-    @PatchMapping("removeCoach/{userId}")
+    @PatchMapping("/removeCoach/{userId}")
     public ResponseEntity<UserDto> removeCoach(@PathVariable("userId") Integer userId) {
         return ResponseEntity.ok(modelMapper.map(userService.removeCoach(userId), UserDto.class));
     }

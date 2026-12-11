@@ -12,7 +12,6 @@ import com.orienting.service.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -105,7 +104,7 @@ public class UserClubService {
         UserEntity user = getUserByUserId(userId);
         ClubEntity club = getClubById(clubId);
         if (user.getClub() != null) {
-            throwInvalidInputException(Messages.USER_DOES_NOT_BELONG_TO_CLUB);
+            throwInvalidInputException(Messages.USER_BELONG_TO_CLUB);
         }
         user.setClub(club);
         log.info(Messages.ADD_CLUB_TO_USER, clubId, userId);
