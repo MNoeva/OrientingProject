@@ -94,6 +94,7 @@ public class Messages {
 
 
     public static final String USER_DOES_NOT_BELONG_TO_CLUB = "User does not belong to club!";
+    public static final String USER_BELONG_TO_CLUB = "User belong to club!";
     public static final String USER_MUST_BE_COMPETITOR = "User must be competitor!";
     public static final String GETTING_ALL_COACHES = "Getting all coaches!";
     public static final String GETTING_ALL_COMPETITORS = "Getting all competitors!";

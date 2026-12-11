@@ -21,6 +21,6 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         UserEntity user = userRepository.findByEmail(email).orElseThrow(() -> new NoExistedException(MessageFormat.format(Messages.USER_NOT_FOUND, email)));
-        return User.withUsername(user.getEmail()).password(user.getPassword()).roles(String.valueOf(user.getRole())).build();
+        return User.withUsername(user.getEmail()).password(user.getPassword()).authorities(String.valueOf(user.getRole())).build();
     }
 }

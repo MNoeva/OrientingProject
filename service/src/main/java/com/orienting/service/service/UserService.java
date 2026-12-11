@@ -1,5 +1,6 @@
 package com.orienting.service.service;
 
+import com.orienting.common.dto.PaginationPairDto;
 import com.orienting.common.enums.UserRole;
 import com.orienting.service.entity.ClubEntity;
 import com.orienting.service.entity.CompetitionEntity;
@@ -12,6 +13,7 @@ import com.orienting.service.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,10 +31,11 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
-    public Page<UserEntity> getAllUsers(Pageable pageable) {
+    public PaginationPairDto<UserEntity> getAllUsers(Integer pageNumber, Integer pageSize) {
+        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize);
         Page<UserEntity> users = userRepository.findAll(pageable);
         log.info(Messages.ALL_USERS, pageable.getPageSize(), pageable.getPageNumber());
-        return users;
+        return new PaginationPairDto<>(users.getTotalPages(), users.getContent());
     }
 
     @Transactional(readOnly = true)
@@ -44,6 +47,7 @@ public class UserService {
     @Transactional
     public UserEntity createUser(UserEntity user) {
         validateUser(user);
+        validateForEmptyInput(user.getUcn(), Messages.USER_UCN_CANNOT_BE_EMPTY);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         UserEntity savedUser = userRepository.save(user);
         log.info(Messages.SUCCESSFULLY_USER_CREATION, user.getUserId());
@@ -65,7 +69,6 @@ public class UserService {
         validateForEmptyInput(user.getLastName(), Messages.USER_LAST_NAME_CANNOT_BE_EMPTY);
         validateForEmptyInput(user.getEmail(), Messages.USER_EMAIL_CANNOT_BE_EMPTY);
         validateForEmptyInput(user.getPassword(), Messages.USER_PASSWORD_CANNOT_BE_EMPTY);
-        validateForEmptyInput(user.getUcn(), Messages.USER_UCN_CANNOT_BE_EMPTY);
     }
 
     private void validateUserRole(UserRole role) {
@@ -160,7 +163,7 @@ public class UserService {
 
     private void validateAccessUserForUpdate(UserEntity user, String email, UserEntity newUser) {
         UserEntity authUser = findAuthenticatedUser(email);
-        if (authUser.isCoach() && user.isCoach()) {
+        if (authUser.isCoach() && user.isCoach() && !Objects.equals(authUser.getUserId(), user.getUserId())) {
             throwInvalidRoleException(Messages.CANNOT_UPDATE_COACH);
         }
         if (authUser.isCoach() && (authUser.getClub() == null || user.getClub() == null)

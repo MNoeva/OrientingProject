@@ -7,8 +7,6 @@ import com.orienting.service.service.ClubService;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -30,8 +28,8 @@ public class ClubController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ClubDto>> getAllClubs(Pageable pageable) {
-        Page<ClubDto> clubs = clubService.getAllClubs(pageable).map(club -> modelMapper.map(club, ClubDto.class));
+    public ResponseEntity<PaginationPairDto<ClubDto>> getAllClubs(@RequestParam(defaultValue = "0") Integer pageNumber, @RequestParam(defaultValue = "10") Integer pageSize) {
+        PaginationPairDto<ClubDto> clubs = clubService.getAllClubs(pageNumber, pageSize).map(club -> modelMapper.map(club, ClubDto.class));
         return ResponseEntity.ok(clubs);
     }
 
@@ -72,8 +70,8 @@ public class ClubController {
     }
 
     @GetMapping("/withUsers")
-    public ResponseEntity<Page<ClubWithUsersDto>> getAllClubsWithUsers(Pageable pageable) {
-        return ResponseEntity.ok(clubService.getAllClubs(pageable).map(this::mapToClubDtoWithUsers));
+    public ResponseEntity<PaginationPairDto<ClubWithUsersDto>> getAllClubsWithUsers(@RequestParam(defaultValue = "0") Integer pageNumber, @RequestParam(defaultValue = "10") Integer pageSize) {
+        return ResponseEntity.ok(clubService.getAllClubs(pageNumber, pageSize).map(this::mapToClubDtoWithUsers));
     }
 
     private ClubWithUsersDto mapToClubDtoWithUsers(ClubEntity clubEntity) {

@@ -40,7 +40,7 @@ public class AuthenticationService {
         UserEntity user = userService.findByEmail(request.getEmail());
         String refreshToken = refreshTokenService.createRefreshToken(user);
         log.info(Messages.SUCCESSFULLY_LOGIN);
-        return new AuthenticationResponseDto(accessToken, refreshToken);
+        return new AuthenticationResponseDto(accessToken, refreshToken, user.getRole());
     }
 
     @Transactional
@@ -50,7 +50,7 @@ public class AuthenticationService {
         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
         String newAccessToken = jwtService.generateToken(userDetails);
         log.info(Messages.SUCCESSFULLY_REFRESH_TOKEN);
-        return new AuthenticationResponseDto(newAccessToken, rawRefreshToken);
+        return new AuthenticationResponseDto(newAccessToken, rawRefreshToken, user.getRole());
     }
 
     @Transactional

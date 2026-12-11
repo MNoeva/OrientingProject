@@ -1,5 +1,6 @@
 package com.orienting.service.service;
 
+import com.orienting.common.dto.PaginationPairDto;
 import com.orienting.service.entity.CompetitionEntity;
 import com.orienting.service.entity.CompetitionFileEntity;
 import com.orienting.service.exception.FileUploadException;
@@ -10,6 +11,7 @@ import com.orienting.service.util.Messages;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,10 +36,11 @@ public class CompetitionService {
     private final CompetitionRepository competitionRepository;
 
     @Transactional(readOnly = true)
-    public Page<CompetitionEntity> getAllCompetitions(Pageable pageable) {
+    public PaginationPairDto<CompetitionEntity> getAllCompetitions(Integer pageNumber, Integer pageSize) {
+        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize);
         Page<CompetitionEntity> competitions = competitionRepository.findAll(pageable);
-        log.info(Messages.ALL_COMPETITIONS, pageable.getPageSize(), pageable.getPageNumber());
-        return competitions;
+        log.info(Messages.ALL_COMPETITIONS, pageSize, pageNumber);
+        return new PaginationPairDto<>(competitions.getTotalPages(), competitions.getContent());
     }
 
     @Transactional(readOnly = true)
