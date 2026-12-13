@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: 5
+      author: monika
+      changes:
+        - createTable:
+            tableName: competition_file
+            columns:
+              - column:
+                  name: file_id
+                  type: serial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_competition_file
+                    nullable: false
+
+              - column:
+                  name: file_name
+                  type: nvarchar(255)
+
+              - column:
+                  name: content_type
+                  type: nvarchar(100)
+
+              - column:
+                  name: file
+                  type: blob
+
+              - column:
+                  name: competition_id
+                  type: int
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: competition_file
+            baseColumnNames: competition_id
+            referencedTableName: competition
+            referencedColumnNames: competition_id
+            constraintName: fk_competition_file_competition
+            onDelete: CASCADE
+
+        - createIndex:
+            tableName: competition_file
+            indexName: idx_competition_file_competition_id
+            columns:
+              - column:
+                  name: competition_id

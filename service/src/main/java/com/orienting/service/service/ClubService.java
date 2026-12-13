@@ -24,7 +24,7 @@ public class ClubService {
 
     @Transactional(readOnly = true)
     public PaginationPairDto<ClubEntity> getAllClubs(Integer pageNumber, Integer pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Page<ClubEntity> clubs = clubRepository.findAll(pageable);
         log.info(Messages.ALL_CLUBS, pageable.getPageSize(), pageable.getPageNumber());
         return new PaginationPairDto<>(clubs.getTotalPages(), clubs.getContent());

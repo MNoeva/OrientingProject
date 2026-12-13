@@ -32,7 +32,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public PaginationPairDto<UserEntity> getAllUsers(Integer pageNumber, Integer pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Page<UserEntity> users = userRepository.findAll(pageable);
         log.info(Messages.ALL_USERS, pageable.getPageSize(), pageable.getPageNumber());
         return new PaginationPairDto<>(users.getTotalPages(), users.getContent());
@@ -50,7 +50,7 @@ public class UserService {
         validateForEmptyInput(user.getUcn(), Messages.USER_UCN_CANNOT_BE_EMPTY);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         UserEntity savedUser = userRepository.save(user);
-        log.info(Messages.SUCCESSFULLY_USER_CREATION, user.getUserId());
+        log.info(Messages.SUCCESSFULLY_USER_CREATION, savedUser.getUserId());
         return savedUser;
     }
 
@@ -75,7 +75,7 @@ public class UserService {
         if (role == null) {
             throwInvalidInputException(Messages.ROLE_IS_MANDATORY);
         }
-        if (role != UserRole.COACH && role != UserRole.COMPETITOR) {
+        if (role != UserRole.COACH && role != UserRole.COMPETITOR && role != UserRole.ADMIN) {
             throwInvalidInputException(Messages.COACH_AND_COMPETITION_ROLE);
         }
     }

@@ -75,32 +75,6 @@ public class OrientingMainController {
         return null;
     }
 
-//    private HttpEntity buildMultipartForm(CompetitionClientDto competition) throws IOException {
-//        ObjectMapper objectMapper = new ObjectMapper();
-//        objectMapper.findAndRegisterModules();
-//        MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-//        builder.addPart(
-//                "competition",
-//                new StringBody(objectMapper.writeValueAsString(competition), ContentType.APPLICATION_JSON)
-//        );
-//        if (competition.getFilePaths() != null) {
-//            for (String filePath : competition.getFilePaths()) {
-//                File file = new File(filePath);
-//                if (!file.exists() || !file.isFile()) {
-//                    throw new FileNotFoundException("File not found: " + filePath);
-//                }
-//                String contentType = Files.probeContentType(file.toPath());
-//                builder.addBinaryBody(
-//                        "files",
-//                        file,
-//                        ContentType.parse(contentType != null ? contentType : "application/octet-stream"),
-//                        file.getName()
-//                );
-//            }
-//        }
-//        return builder.build();
-//    }
-
     protected static Integer validateId(String id) {
         if (id.matches(Messages.DIGIT_MATCH)) {
             return Integer.parseInt(id);

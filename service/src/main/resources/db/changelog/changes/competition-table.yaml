@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3
+      author: monika
+      changes:
+        - createTable:
+            tableName: competition
+            columns:
+              - column:
+                  name: competition_id
+                  type: serial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_competition
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: nvarchar(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_competition_name
+
+              - column:
+                  name: date
+                  type: date
+
+              - column:
+                  name: time
+                  type: time
+
+              - column:
+                  name: location
+                  type: nvarchar(255)
+
+              - column:
+                  name: coordinates
+                  type: nvarchar(255)
+
+              - column:
+                  name: deadline
+                  type: datetime

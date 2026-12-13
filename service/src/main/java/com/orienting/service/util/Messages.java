@@ -80,7 +80,7 @@ public class Messages {
     public static final String ROLE_IS_MANDATORY = "The role is mandatory!";
     public static final String SUCCESSFULLY_USER_CREATION = "User created successfully with ID: {}";
     public static final String COACH_AND_COMPETITION_ROLE = "Role must be COACH or COMPETITOR!";
-    public static final String SUCCESSFULLY_UPDATE_USER = "User created successfully with ID: {}";
+    public static final String SUCCESSFULLY_UPDATE_USER = "User updated successfully with ID: {}";
     public static final String SUCCESSFULLY_USER_DELETION = "User with id {} is successfully deleted!";
     public static final String USER_NOT_FOUND = "User with email {0} not found!";
     public static final String CANNOT_FIND_ALGORITHM = "Cannot find given algorithm!";
@@ -119,6 +119,14 @@ public class Messages {
     public static final String CANNOT_DELETE_YOURSELF = "User cannot delete yourself!";
     public static final String CANNOT_DELETE_COACH_BY_ID = "Cannot delete coach with id {0}!";
     public static final String CANNOT_DELETE_USER_BY_ID = "Cannot delete user with id {0}!";
+
+
+    public static final String AUTH_EMAIL = "api.auth.email";
+    public static final String AUTH_PASSWORD = "api.auth.password";
+    public static final String AUTH_NAME = "api.auth.name";
+    public static final String AUTH_UCN = "api.auth.ucn";
+    public static final String APPLICATION_PROPERTIES = "/application.properties";
+
 
 
 }
