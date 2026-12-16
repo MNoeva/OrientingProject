@@ -24,9 +24,9 @@ public class ClubController extends OrientingMainController {
         super(menus, hostAndPort, Messages.REST_API_CLUBS_ENDPOINT);
     }
 
-    public void addClubMenu() {
+    public void addClubMenu(AuthenticationController authenticationController) {
         Menu clubsMenu = new Menu(Messages.MANAGE_CLUBS_MENU,
-                List.of(getAllClubsWithUsers(), getClubById(), getClubWithUsersById(), addClub(), deleteClubById(), updateClubByIdPut(), updateClubByIdPatch(), backToThePreviousMenu(), logout()));
+                List.of(getAllClubsWithUsers(), getClubById(), getClubWithUsersById(), addClub(), deleteClubById(), updateClubByIdPut(), updateClubByIdPatch(), backToThePreviousMenu(), authenticationController.logout()));
         menus.put(Messages.MANAGE_CLUBS_MENU, clubsMenu);
     }
 

@@ -24,12 +24,12 @@ public class UserController extends OrientingMainController {
         super(menus, hostAndPort, Messages.REST_API_USERS_ENDPOINT);
     }
 
-    public void addUserMenu() {
+    public void addUserMenu(AuthenticationController authenticationController) {
         Menu usersMenu = new Menu(Messages.MANAGE_USERS_MENU,
                 List.of(getLoggedInUser(), getAllUsers(), getUserById(),
                         getAllCoaches(), getAllCompetitors(), getUserWithCoachesById(), getLoggedInUserWithCoaches(), getUserWithRequestedCompetitionsById(),
                         getLoggedInUserWithRequestedCompetitions(), getAllUsersInClubById(), getAllCompetitorsInClubById(), getAllCoachesInClubById(), getAllUsersInClub(), getAllCoachesInClub(), getAllCompetitorsInClub(), getLoginUserClub(),
-                        deleteUserByUserId(), leftClubById(), leftClubLoggedInUser(), makeCoach(), removeCoach(), addClubToUser(), addClubToLoggedInUser(), updateUserByUserIdPatch(), updateUserByUserIdPut(), updateLoggedInUserPatch(), updateLoggedInUserPut(), addUser(), backToThePreviousMenu(), logout()));
+                        deleteUserByUserId(), leftClubById(), leftClubLoggedInUser(), makeCoach(), removeCoach(), addClubToUser(), addClubToLoggedInUser(), updateUserByUserIdPatch(), updateUserByUserIdPut(), updateLoggedInUserPatch(), updateLoggedInUserPut(), addUser(), backToThePreviousMenu(), authenticationController.logout()));
         menus.put(Messages.MANAGE_USERS_MENU, usersMenu);
     }
 
@@ -249,8 +249,8 @@ public class UserController extends OrientingMainController {
     }
 
     private MenuEntry updateUserByUserIdPatch() {
-        return new MenuEntry(Messages.UPDATE_USER_PATCH, new CommandWithInputs(List.of(Arguments.userId, Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId, Arguments.clubName), (args) -> {
-            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue(), args.get(9).getValue());
+        return new MenuEntry(Messages.UPDATE_USER_PATCH, new CommandWithInputs(List.of(Arguments.userId, Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId), (args) -> {
+            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue());
             UserDto result = (UserDto) makeRequest(userUpdateDto, url + Messages.UPDATE_BY_ID_USER_CRITERIA + validateId(args.get(0).getValue()), Messages.PATCH_METHOD, new UserDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
@@ -259,8 +259,8 @@ public class UserController extends OrientingMainController {
     }
 
     private MenuEntry updateUserByUserIdPut() {
-        return new MenuEntry(Messages.UPDATE_USER_PUT, new CommandWithInputs(List.of(Arguments.userId, Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId, Arguments.clubName), (args) -> {
-            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue(), args.get(9).getValue());
+        return new MenuEntry(Messages.UPDATE_USER_PUT, new CommandWithInputs(List.of(Arguments.userId, Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId), (args) -> {
+            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue());
             UserDto result = (UserDto) makeRequest(userUpdateDto, url + Messages.UPDATE_BY_ID_USER_CRITERIA + validateId(args.get(0).getValue()), Messages.PUT_METHOD, new UserDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
@@ -269,8 +269,8 @@ public class UserController extends OrientingMainController {
     }
 
     private MenuEntry updateLoggedInUserPatch() {
-        return new MenuEntry(Messages.UPDATE_ME_PATCH, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId, Arguments.clubName), (args) -> {
-            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue());
+        return new MenuEntry(Messages.UPDATE_ME_PATCH, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId), (args) -> {
+            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue());
             UserDto result = (UserDto) makeRequest(userUpdateDto, url + Messages.UPDATE_ME_CRITERIA, Messages.PATCH_METHOD, new UserDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
@@ -279,8 +279,8 @@ public class UserController extends OrientingMainController {
     }
 
     private MenuEntry updateLoggedInUserPut() {
-        return new MenuEntry(Messages.UPDATE_ME_PUT, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId, Arguments.clubName), (args) -> {
-            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue());
+        return new MenuEntry(Messages.UPDATE_ME_PUT, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId), (args) -> {
+            UserUpdateDto userUpdateDto = new UserUpdateDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue());
             UserDto result = (UserDto) makeRequest(userUpdateDto, url + Messages.UPDATE_ME_CRITERIA, Messages.PUT_METHOD, new UserDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
@@ -289,8 +289,8 @@ public class UserController extends OrientingMainController {
     }
 
     private MenuEntry addUser() {
-        return new MenuEntry(Messages.ADD_USER, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.ucn, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId, Arguments.clubName), (args) -> {
-            UserCreationDto user = new UserCreationDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue(), args.get(9).getValue());
+        return new MenuEntry(Messages.ADD_USER, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.ucn, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId), (args) -> {
+            UserCreationDto user = new UserCreationDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue());
             UserDto result = (UserDto) makeRequest(user, url, Messages.POST_METHOD, new UserDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));

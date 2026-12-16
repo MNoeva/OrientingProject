@@ -16,7 +16,6 @@ public class Argument {
     public void enterValue() {
         Scanner sc = new Scanner(System.in);
         System.out.printf(Messages.ENTER_VALUE, name);
-        String input = sc.nextLine();
-        this.value = input.replaceAll(" ", "%20");
+        this.value = sc.nextLine();
     }
 }

@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: monika
+      changes:
+        - createTable:
+            tableName: clubs
+            columns:
+              - column:
+                  name: club_id
+                  type: serial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_clubs
+                    nullable: false
+
+              - column:
+                  name: club_name
+                  type: nvarchar(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+              - column:
+                  name: city
+                  type: nvarchar(50)
+                  constraints:
+                    nullable: false

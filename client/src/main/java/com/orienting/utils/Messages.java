@@ -22,8 +22,14 @@ public class Messages {
     public static final String ACCEPT_HEADER = "Accept";
     public static final String CONTENT_TYPE_HEADER = "Content-Type";
     public static final String APPLICATION_JSON = "application/json";
+    public static final String MULTIPART_FORM_DATA = "multipart/form-data; boundary=";
+    public static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
     public static final String HTTP_ERROR = "HTTP Error: ";
     public static final String HTTP_RESPONSE = "Response: ";
+    public static final String BOUNDARY = "----OrientingBoundary";
+    public static final String CONTENT_DISPOSITION = "Content-Disposition: form-data; name=\"{0}\"\r\n";
+    public static final String CONTENT_TYPE_MULTIPART = "Content-Type: {0}\r\n\r\n";
+    public static final String CONTENT_DISPOSITION_WITH_FILENAME = "Content-Disposition: form-data; name=\"{0}\"; filename=\"{1}\"\r\n";
     //Menu
     public static final String MANAGE_USERS_MENU = "Manage users";
     public static final String MANAGE_CLUBS_MENU = "Manage clubs";
@@ -49,7 +55,7 @@ public class Messages {
     public static final String GET_ALL_COACHES_IN_CLUB = "Get all coaches in club by club id";
     public static final String GET_ALL_COMPETITORS_AND_COACHES_FROM_CLUB = "Get all competitors and coaches from my club";
     public static final String GET_ALL_COACHES_FROM_MY_CLUB = "Get all coaches from my club";
-    public static final String GET_ALL_COMPETITORS_FROM_MY_CLUB = "Get all coaches from my club";
+    public static final String GET_ALL_COMPETITORS_FROM_MY_CLUB = "Get all competitors from my club";
     public static final String DELETE_USER_BY_ID = "Delete user by user id";
     public static final String REMOVE_CLUB_BY_ID = "Remove club of user with user id";
     public static final String LEAVE_CLUB = "Leave the club";
@@ -71,6 +77,8 @@ public class Messages {
     public static final String DELETE_COMPETITION_ENTRY = "Delete competition by id";
     public static final String UPDATE_COMPETITION_PATCH_ENTRY = "Update competition by id patch";
     public static final String UPDATE_COMPETITION_PUT_ENTRY = "Update competition by id put";
+    public static final String UPLOAD_COMPETITION_FILES_ENTRY = "Upload files to competition by id";
+    public static final String DOWNLOAD_COMPETITION_FILES_ENTRY = "Download files of competition by id";
     public static final String REQUEST_PARTICIPATION_OF_USER_BY_ID_ENTRY = "Request participation of user by user id and competition id";
     public static final String REQUEST_PARTICIPATION_OF_USER_BY_NAME_ENTRY = "Request participation of user by user id and competition name";
     public static final String REQUEST_PARTICIPATION_ME_BY_ID_ENTRY = "Request participation by competition id";
@@ -124,6 +132,9 @@ public class Messages {
     public static final String ALL_COMPETITIONS_WITH_PARTICIPANTS_CRITERIA = "/allWithParticipants";
     public static final String DATE_CRITERIA = "/date/";
     public static final String WITH_USERS_BY_COMPETITION_ID_CRITERIA = "/withUsersByCompId/";
+    public static final String DOWNLOAD_FILES_CRITERIA = "/download";
+    public static final String COMPETITION_PART = "competition";
+    public static final String FILES_PART = "files";
     public static final String REQUEST_BY_ID_CRITERIA = "/requestById/";
     public static final String REQUEST_BY_NAME_CRITERIA = "/requestByName/";
     public static final String REMOVE_BY_ID_CRITERIA = "/removeById/";
@@ -153,7 +164,9 @@ public class Messages {
     public static final String PAGINATION_ENDPOINT = "?pageNumber={0}&pageSize={1}";
     public static final String METHOD_BY_CRITERIA = "/{0}";
     public static final String INVALID_DATE = "Invalid date!";
-    public static final String REGISTER_MENU_ENTRY = "Register menu: ";
-    public static final String LOGIN_MENU_ENTRY =  "Login menu: ";
-
+    public static final String FILE_NOT_FOUND = "File not found, skipping: ";
+    public static final String FILE_DOWNLOADED = "File downloaded to: ";
+    public static final String NO_FILES_PROVIDED = "No valid files were provided.";
+    public static final String REGISTER_MENU_ENTRY = "Register menu ";
+    public static final String LOGIN_MENU_ENTRY =  "Login menu ";
 }

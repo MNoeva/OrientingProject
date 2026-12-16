@@ -15,3 +15,5 @@ What is new:
 - Logging
 - New functionality for adding files to given competition
 - Refresh tokens
+
+!!! Add environment variables :)

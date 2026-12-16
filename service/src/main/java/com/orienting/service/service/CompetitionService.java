@@ -37,7 +37,7 @@ public class CompetitionService {
 
     @Transactional(readOnly = true)
     public PaginationPairDto<CompetitionEntity> getAllCompetitions(Integer pageNumber, Integer pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber - 1, pageSize);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Page<CompetitionEntity> competitions = competitionRepository.findAll(pageable);
         log.info(Messages.ALL_COMPETITIONS, pageSize, pageNumber);
         return new PaginationPairDto<>(competitions.getTotalPages(), competitions.getContent());

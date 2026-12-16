@@ -41,6 +41,7 @@ public class AuthenticationController extends OrientingMainController {
         Menu loggedInUser = new Menu(Messages.LOGGED_IN_USER_MENU, List.of(menuUsers, menuClubs, menuCompetitions, logout()));
         menus.put(Messages.LOGGED_IN_USER_MENU, loggedInUser);
     }
+
     public MenuEntry login() {
         return new MenuEntry(Messages.SIGN_IN_ENTRY, new CommandWithInputs(List.of(Arguments.email, Arguments.password), (args) -> {
             LoginRequestDto user = new LoginRequestDto(args.get(0).getValue(), args.get(1).getValue());
@@ -59,8 +60,8 @@ public class AuthenticationController extends OrientingMainController {
     }
 
     public MenuEntry register() {
-        return new MenuEntry(Messages.SIGN_UP_ENTRY, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.ucn, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId, Arguments.clubName), (args) -> {
-            UserCreationDto user = new UserCreationDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue(), args.get(9).getValue());
+        return new MenuEntry(Messages.SIGN_UP_ENTRY, new CommandWithInputs(List.of(Arguments.email, Arguments.password, Arguments.firstName, Arguments.lastName, Arguments.ucn, Arguments.phoneNumber, Arguments.group, Arguments.role, Arguments.clubId), (args) -> {
+            UserCreationDto user = new UserCreationDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue(), args.get(7).getValue(), args.get(8).getValue());
             UserDto authResponse = (UserDto) makeRequest(user, url + Messages.REGISTER_CRITERIA, Messages.POST_METHOD, new UserDto());
             if (authResponse != null) {
                 System.out.println(Messages.SUCCESSFULLY_REGISTRATION_ENTRY);
@@ -71,7 +72,15 @@ public class AuthenticationController extends OrientingMainController {
         }), null);
     }
 
-    public AuthenticationResponseDto refresh(String refreshToken) {
-        return (AuthenticationResponseDto) makeRequest(refreshToken, url + Messages.REFRESH_CRITERIA, Messages.POST_METHOD, new AuthenticationResponseDto());
+    public AuthenticationResponseDto refreshToken() {
+        return (AuthenticationResponseDto) makeRequest(UserContext.getRefreshToken(), url + Messages.REFRESH_CRITERIA, Messages.POST_METHOD, new AuthenticationResponseDto());
+    }
+
+    protected MenuEntry logout() {
+        return new MenuEntry(Messages.LOGOUT_ENTRY, new Command(() -> {
+            makeRequest(UserContext.getRefreshToken(), url + Messages.LOGOUT_CRITERIA, Messages.POST_METHOD, null);
+            UserContext.restart();
+            showMenu(Messages.MAIN_MENU);
+        }), List.of(UserRole.COACH, UserRole.ADMIN, UserRole.COMPETITOR));
     }
 }

@@ -27,4 +27,8 @@ public class Arguments {
     public static Argument pageSize = new Argument("page size");
     public static Argument pageNumber = new Argument("page number");
 
+    public static Argument filePaths = new Argument("file paths (comma-separated, leave blank for none)");
+    public static Argument requiredFilePaths = new Argument("file paths (comma-separated)");
+    public static Argument downloadTarget = new Argument("target file path: ");
+
 }

@@ -33,10 +33,8 @@ public class UserCreationDto {
     @NotNull(message = "The role is mandatory!")
     private UserRole role;
     private Integer clubId;
-    private String clubName;
 
-
-    public UserCreationDto(String email, String password, String firstName, String lastName, String ucn, String phoneNumber, String raceGroup, String role, String clubId, String clubName) {
+    public UserCreationDto(String email, String password, String firstName, String lastName, String ucn, String phoneNumber, String raceGroup, String role, String clubId) {
         this.email = email;
         this.password = password;
         this.firstName = firstName;
@@ -54,6 +52,5 @@ public class UserCreationDto {
             this.clubId = null;
             System.err.println("Invalid input for clubId!");
         }
-        if(clubName != null && !clubName.isEmpty()) this.clubName = clubName.replaceAll("%20", " ");
     }
 }

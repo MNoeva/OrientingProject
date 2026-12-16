@@ -3,15 +3,12 @@ package com.orienting.service.controller;
 import com.orienting.common.dto.*;
 import com.orienting.service.entity.UserEntity;
 import com.orienting.service.service.UserService;
-import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -36,43 +33,7 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUserById(@PathVariable("id") Integer id) {
-        UserDto user = modelMapper.map(userService.getUserById(id), UserDto.class);
-        return ResponseEntity.ok(user);
-    }
-
-    @PostMapping
-    public ResponseEntity<UserDto> addUser(@RequestBody @Valid UserCreationDto userDto) {
-        UserEntity user = modelMapper.map(userDto, UserEntity.class);
-        UserEntity savedUser = userService.createUser(user);
-        URI uri = ServletUriComponentsBuilder.fromCurrentRequestUri()
-                .path("/{userId}")
-                .buildAndExpand(savedUser.getUserId())
-                .toUri();
-        UserDto resultUser = modelMapper.map(savedUser, UserDto.class);
-        return ResponseEntity.created(uri).body(resultUser);
-    }
-
-    @PatchMapping("/update/{id}")
-    public ResponseEntity<UserDto> updateUserPatch(@PathVariable("id") Integer id, @RequestBody @Valid UserUpdateDto userDto, Authentication authentication) {
-        UserEntity user = userService.updateUserByIdPatch(id, modelMapper.map(userDto, UserEntity.class), authentication.getName());
-        return ResponseEntity.ok(modelMapper.map(user, UserDto.class));
-    }
-
-    @PutMapping("/update/{id}")
-    public ResponseEntity<UserDto> updateUserPut(@PathVariable("id") Integer id, @RequestBody @Valid UserUpdateDto userDto, Authentication authentication) {
-        UserEntity user = userService.updateUserByIdPut(id, modelMapper.map(userDto, UserEntity.class), authentication.getName());
-        return ResponseEntity.ok(modelMapper.map(user, UserDto.class));
-    }
-
-    @PatchMapping("/update")
-    public ResponseEntity<UserDto> updateLoggedInUserPatch(@Valid @RequestBody UserUpdateDto newUser, Authentication authentication) {
-        UserDto user = modelMapper.map(userService.updateMePatch(authentication.getName(), modelMapper.map(newUser, UserEntity.class)), UserDto.class);
-        return ResponseEntity.ok(user);
-    }
-
-    @PutMapping("/update")
-    public ResponseEntity<UserDto> updateLoggedInUserPut(@Valid @RequestBody UserUpdateDto newUser, Authentication authentication) {
-        UserDto user = modelMapper.map(userService.updateMePut(authentication.getName(), modelMapper.map(newUser, UserEntity.class)), UserDto.class);
+        UserDto user = modelMapper.map(userService.getUserByUserId(id), UserDto.class);
         return ResponseEntity.ok(user);
     }
 
@@ -100,7 +61,7 @@ public class UserController {
     @GetMapping("/withCoaches/{userId}")
     public ResponseEntity<CompetitorsWithCoachesDto> getUsersWithCoaches(@PathVariable("userId") Integer userId) {
         Set<CompetitorsAndCoachesDto> coaches = userService.getCoachesByUserId(userId).stream().map(coach -> modelMapper.map(coach, CompetitorsAndCoachesDto.class)).collect(Collectors.toSet());
-        CompetitorsWithCoachesDto user = modelMapper.map(userService.getUserById(userId), CompetitorsWithCoachesDto.class);
+        CompetitorsWithCoachesDto user = modelMapper.map(userService.getUserByUserId(userId), CompetitorsWithCoachesDto.class);
         user.setCoaches(coaches);
         return ResponseEntity.ok(user);
     }
@@ -114,7 +75,7 @@ public class UserController {
     @GetMapping("/competition/{userId}")
     public ResponseEntity<UsersWithRequestedCompetitionsDto> getUserWithRequestedCompetitions(@PathVariable("userId") Integer userId) {
         Set<CompetitionDto> competitions = userService.getCompetitionsByUserId(userId).stream().map(coach -> modelMapper.map(coach, CompetitionDto.class)).collect(Collectors.toSet());
-        UsersWithRequestedCompetitionsDto user = modelMapper.map(userService.getUserById(userId), UsersWithRequestedCompetitionsDto.class);
+        UsersWithRequestedCompetitionsDto user = modelMapper.map(userService.getUserByUserId(userId), UsersWithRequestedCompetitionsDto.class);
         user.setCompetitions(competitions);
         return ResponseEntity.ok(user);
     }
