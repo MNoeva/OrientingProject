@@ -24,10 +24,11 @@ public class CompetitionController extends OrientingMainController {
         super(menus, hostAndPort, Messages.REST_API_COMPETITIONS_ENDPOINT);
     }
 
-    public void addCompetitionMenu() {
+    public void addCompetitionMenu(AuthenticationController authenticationController) {
         Menu competitionMenu = new Menu(Messages.MANAGE_COMPETITIONS_MENU,
                 List.of(getAllCompetitionsWithParticipants(), getCompetitionByDate(), getCompetitionById(), getCompetitionByIdWithParticipants(), createCompetition(), deleteCompetitionById(), updateCompetitionByCompIdPatch(), updateCompetitionByCompIdPut(),
-                        requestParticipationById(), requestParticipationByName(), requestLoggedInUserParticipationById(), requestLoggedInUserParticipationByName(), removeParticipationById(), removeParticipationByName(), removeLoggedInUserParticipationById(), removeLoggedInUserParticipationByName(), backToThePreviousMenu(), logout()));
+                        uploadFilesToCompetition(), downloadCompetitionFiles(),
+                        requestParticipationById(), requestParticipationByName(), requestLoggedInUserParticipationById(), requestLoggedInUserParticipationByName(), removeParticipationById(), removeParticipationByName(), removeLoggedInUserParticipationById(), removeLoggedInUserParticipationByName(), backToThePreviousMenu(), authenticationController.logout()));
         menus.put(Messages.MANAGE_COMPETITIONS_MENU, competitionMenu);
     }
 
@@ -35,7 +36,7 @@ public class CompetitionController extends OrientingMainController {
         return new MenuEntry(Messages.GET_ALL_COMPETITIONS_ENTRY, new CommandWithInputs(List.of(Arguments.pageNumber, Arguments.pageSize), (args) -> {
             Pair<Integer, Integer> page = validatePaginationFields(args.get(0).getValue(), args.get(1).getValue());
             String endpoint = MessageFormat.format(Messages.PAGINATION_ENDPOINT, page.getLeft(), page.getRight());
-            PaginationPairDto<CompetitionDto> result = (PaginationPairDto<CompetitionDto>) makeRequest(null, url + endpoint, Messages.GET_METHOD, new PaginationPairDto<CompetitionDto>());
+            PaginationPairDto<CompetitionDto> result = (PaginationPairDto<CompetitionDto>) makeRequest(null, url + endpoint, Messages.GET_METHOD, new PaginationPairDto<>());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
             showMenu(Messages.MAIN_MENU);
@@ -46,7 +47,7 @@ public class CompetitionController extends OrientingMainController {
         return new MenuEntry(Messages.GET_ALL_COMPETITIONS_WITH_PARTICIPANTS_ENTRY, new CommandWithInputs(List.of(Arguments.pageNumber, Arguments.pageSize), (args) -> {
             Pair<Integer, Integer> page = validatePaginationFields(args.get(0).getValue(), args.get(1).getValue());
             String endpoint = MessageFormat.format(Messages.PAGINATION_ENDPOINT, page.getLeft(), page.getRight());
-            PaginationPairDto<CompetitionDto> result = (PaginationPairDto<CompetitionDto>) makeRequest(null, Messages.ALL_COMPETITIONS_WITH_PARTICIPANTS_CRITERIA + endpoint, Messages.GET_METHOD, new PaginationPairDto<CompetitionDto>());
+            PaginationPairDto<CompetitionDto> result = (PaginationPairDto<CompetitionDto>) makeRequest(null, url + Messages.ALL_COMPETITIONS_WITH_PARTICIPANTS_CRITERIA + endpoint, Messages.GET_METHOD, new PaginationPairDto<>());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
             showMenu(Messages.MANAGE_COMPETITIONS_MENU);
@@ -83,9 +84,10 @@ public class CompetitionController extends OrientingMainController {
     }
 
     private MenuEntry createCompetition() {
-        return new MenuEntry(Messages.CREATE_COMPETITION_ENTRY, new CommandWithInputs(List.of(Arguments.competitionName, Arguments.date, Arguments.time, Arguments.deadline, Arguments.location, Arguments.coordinates), (args) -> {
-            CompetitionDto competition = new CompetitionDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue());
-            CompetitionDto result = (CompetitionDto) makeRequest(competition, url, Messages.POST_METHOD, new CompetitionDto());
+        return new MenuEntry(Messages.CREATE_COMPETITION_ENTRY, new CommandWithInputs(List.of(Arguments.competitionName, Arguments.date, Arguments.time, Arguments.deadline, Arguments.location, Arguments.coordinates, Arguments.filePaths), (args) -> {
+            CompetitionCreateAndUpdateDto competition = new CompetitionCreateAndUpdateDto(args.get(0).getValue(), args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue());
+            List<String> files = parseFilePaths(args.get(6).getValue());
+            CompetitionDto result = (CompetitionDto) makeMultipartRequest(competition, Messages.COMPETITION_PART, Messages.FILES_PART, files, url, Messages.POST_METHOD, new CompetitionDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
             showMenu(Messages.MANAGE_COMPETITIONS_MENU);
@@ -102,9 +104,10 @@ public class CompetitionController extends OrientingMainController {
     }
 
     private MenuEntry updateCompetitionByCompIdPatch() {
-        return new MenuEntry(Messages.UPDATE_COMPETITION_PATCH_ENTRY, new CommandWithInputs(List.of(Arguments.compId, Arguments.competitionName, Arguments.date, Arguments.time, Arguments.deadline, Arguments.location, Arguments.coordinates), (args) -> {
+        return new MenuEntry(Messages.UPDATE_COMPETITION_PATCH_ENTRY, new CommandWithInputs(List.of(Arguments.compId, Arguments.competitionName, Arguments.date, Arguments.time, Arguments.deadline, Arguments.location, Arguments.coordinates, Arguments.filePaths), (args) -> {
             CompetitionCreateAndUpdateDto competition = new CompetitionCreateAndUpdateDto(args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue());
-            CompetitionDto result = (CompetitionDto) makeRequest(competition, url + Messages.SLASH + validateId(args.get(0).getValue()), Messages.PATCH_METHOD, new CompetitionDto());
+            List<String> files = parseFilePaths(args.get(7).getValue());
+            CompetitionDto result = (CompetitionDto) makeMultipartRequest(competition, Messages.COMPETITION_PART, Messages.FILES_PART, files, url + Messages.SLASH + validateId(args.get(0).getValue()), Messages.PATCH_METHOD, new CompetitionDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
             showMenu(Messages.MANAGE_COMPETITIONS_MENU);
@@ -112,13 +115,36 @@ public class CompetitionController extends OrientingMainController {
     }
 
     private MenuEntry updateCompetitionByCompIdPut() {
-        return new MenuEntry(Messages.UPDATE_COMPETITION_PUT_ENTRY, new CommandWithInputs(List.of(Arguments.compId, Arguments.competitionName, Arguments.date, Arguments.time, Arguments.deadline, Arguments.location, Arguments.coordinates), (args) -> {
+        return new MenuEntry(Messages.UPDATE_COMPETITION_PUT_ENTRY, new CommandWithInputs(List.of(Arguments.compId, Arguments.competitionName, Arguments.date, Arguments.time, Arguments.deadline, Arguments.location, Arguments.coordinates, Arguments.filePaths), (args) -> {
             CompetitionCreateAndUpdateDto competition = new CompetitionCreateAndUpdateDto(args.get(1).getValue(), args.get(2).getValue(), args.get(3).getValue(), args.get(4).getValue(), args.get(5).getValue(), args.get(6).getValue());
-            CompetitionDto result = (CompetitionDto) makeRequest(competition, url + Messages.SLASH + validateId(args.get(0).getValue()), Messages.PUT_METHOD, new CompetitionDto());
+            List<String> files = parseFilePaths(args.get(7).getValue());
+            CompetitionDto result = (CompetitionDto) makeMultipartRequest(competition, Messages.COMPETITION_PART, Messages.FILES_PART, files, url + Messages.SLASH + validateId(args.get(0).getValue()), Messages.PUT_METHOD, new CompetitionDto());
             if (result != null)
                 System.out.println(JsonFormatter.formatJson(result));
             showMenu(Messages.MANAGE_COMPETITIONS_MENU);
         }), List.of(UserRole.ADMIN));
+    }
+
+    private MenuEntry uploadFilesToCompetition() {
+        return new MenuEntry(Messages.UPLOAD_COMPETITION_FILES_ENTRY, new CommandWithInputs(List.of(Arguments.compId, Arguments.requiredFilePaths), (args) -> {
+            List<String> files = parseFilePaths(args.get(1).getValue());
+            if (files.isEmpty()) {
+                System.err.println(Messages.NO_FILES_PROVIDED);
+                showMenu(Messages.MANAGE_COMPETITIONS_MENU);
+                return;
+            }
+            String result = (String) makeMultipartRequest(null, Messages.COMPETITION_PART, Messages.FILES_PART, files, url + Messages.SLASH + validateId(args.get(0).getValue()), Messages.POST_METHOD, Messages.EMPTY_STRING);
+            if (result != null)
+                System.out.println(result);
+            showMenu(Messages.MANAGE_COMPETITIONS_MENU);
+        }), List.of(UserRole.ADMIN));
+    }
+
+    private MenuEntry downloadCompetitionFiles() {
+        return new MenuEntry(Messages.DOWNLOAD_COMPETITION_FILES_ENTRY, new CommandWithInputs(List.of(Arguments.compId, Arguments.downloadTarget), (args) -> {
+            downloadToFile(url + Messages.SLASH + validateId(args.get(0).getValue()) + Messages.DOWNLOAD_FILES_CRITERIA, args.get(1).getValue());
+            showMenu(Messages.MANAGE_COMPETITIONS_MENU);
+        }), List.of(UserRole.ADMIN, UserRole.COACH, UserRole.COMPETITOR));
     }
 
     private MenuEntry requestParticipationById() {

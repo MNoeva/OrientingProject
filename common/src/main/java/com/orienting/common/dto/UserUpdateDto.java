@@ -25,9 +25,8 @@ public class UserUpdateDto {
     private String group;
     private UserRole role;
     private Integer clubId;
-    private String clubName;
 
-    public UserUpdateDto(String email, String password, String firstName, String lastName, String phoneNumber, String group, String role, String clubId, String clubName) {
+    public UserUpdateDto(String email, String password, String firstName, String lastName, String phoneNumber, String group, String role, String clubId) {
         this.email = (email != null && !email.isEmpty()) ? email : null;
         this.password = (password != null && !password.isEmpty()) ? password : null;
         this.firstName = (firstName != null && !firstName.isEmpty()) ? firstName : null;
@@ -44,6 +43,5 @@ public class UserUpdateDto {
             this.clubId = null;
             System.err.println("Invalid input for clubId!");
         }
-        if(clubName != null && !clubName.isEmpty()) this.clubName = clubName.replaceAll("%20", " ");
     }
 }

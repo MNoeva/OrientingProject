@@ -39,8 +39,7 @@ public class CompetitionCreateAndUpdateDto {
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
-
-        this.name = (name != null && !name.isEmpty() ?  name.replaceAll("%20", " ") : null);
+        this.name = (name != null && !name.isEmpty() ?  name : null);
         try {
             this.date = (date != null && !date.isEmpty()) ? LocalDate.parse(date, dateFormatter) : null;
             this.time = (time != null && !time.isEmpty()) ? LocalTime.parse(time, timeFormatter) : null;
@@ -48,7 +47,7 @@ public class CompetitionCreateAndUpdateDto {
         }catch (DateTimeParseException e) {
             System.err.println("Invalid formats!");
         }
-        this.location = (location != null && !location.isEmpty() ?  location.replaceAll("%20", " ") : null);
+        this.location = (location != null && !location.isEmpty() ?  location : null);
         this.coordinates = (coordinates != null && !coordinates.isEmpty()) ? coordinates : null;
     }
 }

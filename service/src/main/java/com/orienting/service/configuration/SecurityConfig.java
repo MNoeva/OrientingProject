@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(auth -> auth
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/api/auth/logout").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name(), UserRole.COMPETITOR.name())
+                        .requestMatchers("/api/auth/refresh").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name(), UserRole.COMPETITOR.name())
                         .requestMatchers("/api/auth/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasAnyAuthority(UserRole.ADMIN.name(), UserRole.COACH.name())
                         .requestMatchers(HttpMethod.POST, "/api/users").hasAnyAuthority(UserRole.ADMIN.name())

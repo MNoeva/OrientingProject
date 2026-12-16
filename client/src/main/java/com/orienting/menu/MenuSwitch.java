@@ -20,9 +20,9 @@ public class MenuSwitch {
         auth.addLoginMenu();
         auth.addRegisterMenu();
         auth.addLoggedInUserMenu();
-        usersController.addUserMenu();
-        clubController.addClubMenu();
-        competitionController.addCompetitionMenu();
+        usersController.addUserMenu(auth);
+        clubController.addClubMenu(auth);
+        competitionController.addCompetitionMenu(auth);
         mainController.addMainMenu(clubController.getAllClubs(), competitionController.getAllCompetitions());
     }
 

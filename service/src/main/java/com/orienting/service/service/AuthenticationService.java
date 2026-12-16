@@ -25,19 +25,19 @@ public class AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final UserService userService;
+    private final UserClubService userClubService;
     private final RefreshTokenService refreshTokenService;
     private final CustomUserDetailsService userDetailsService;
 
     public UserEntity register(UserEntity user) {
-        return userService.createUser(user);
+        return userClubService.createUser(user);
     }
 
     @Transactional
     public AuthenticationResponseDto login(LoginRequestDto request) {
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
         String accessToken = jwtService.generateToken((UserDetails) Objects.requireNonNull(authentication.getPrincipal()));
-        UserEntity user = userService.findByEmail(request.getEmail());
+        UserEntity user = userClubService.findByEmail(request.getEmail());
         String refreshToken = refreshTokenService.createRefreshToken(user);
         log.info(Messages.SUCCESSFULLY_LOGIN);
         return new AuthenticationResponseDto(accessToken, refreshToken, user.getRole());
